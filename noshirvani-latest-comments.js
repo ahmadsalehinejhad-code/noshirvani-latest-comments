@@ -1,246 +1,127 @@
-/* صدای مخاطبان هنرستان نوشیروانی ۴۱۳
-   نسخه اختصاصی بر پایه ویجت آخرین نظرات بلاگفا
-   دریافت اطلاعات همچنان از BlogComments و مسیر داخلی /comments/ انجام می‌شود.
-*/
-(function () {
-  "use strict";
+// ابزار آخرین دیدگاه‌های بلاگفا
+try {
+  const e = document.currentScript;
+  let t = Number(e.getAttribute("data-comments")) || 5;
+  t = Math.min(t, 30);
+  const o = e.getAttribute("data-blog");
+  const r = e.getAttribute("data-theme") || "light";
 
-  const script = document.currentScript;
-  if (!script) return;
+  const a = `<style>
+[data-theme="light"]{--body:#ffffff;--border:#dddddd;--link:#4763ff;--text:#111111;--muted:#555555}
+[data-theme="dark"]{--body:#1c1c1e;--border:#39393b;--link:#8c9dfd;--text:#f5f5f5;--muted:#aaaaaa}
+[data-theme="red"]{--body:#fff6f6;--border:#f5c4c4;--link:#e84a4a;--text:#3a1e1e;--muted:#8a5c5c}
+[data-theme="orange"]{--body:#fff8f2;--border:#ffd8b3;--link:#ff8b3d;--text:#3f2a1e;--muted:#8a705c}
+[data-theme="yellow"]{--body:#fffbec;--border:#ffe9a6;--link:#e3b600;--text:#3a320f;--muted:#8a835e}
+[data-theme="green"]{--body:#f2fff8;--border:#bfe8cf;--link:#2fad6d;--text:#123821;--muted:#4f7d61}
+[data-theme="teal"]{--body:#f3fffd;--border:#b9ebe4;--link:#26bfa8;--text:#103630;--muted:#55837d}
+[data-theme="blue"]{--body:#f4f9ff;--border:#c0d8ff;--link:#3f82ff;--text:#11243b;--muted:#5c6f8a}
+[data-theme="indigo"]{--body:#f5f4ff;--border:#cbc7ff;--link:#695cff;--text:#1d1a3d;--muted:#6b658f}
+[data-theme="purple"]{--body:#fcf5ff;--border:#e4c5ff;--link:#a347ff;--text:#2f1c44;--muted:#7a629c}
+[data-theme="pink"]{--body:#fff6fb;--border:#ffcce4;--link:#ff5fa3;--text:#3f1f32;--muted:#8a5c78}
+[data-theme="brown"]{--body:#faf4eb;--border:#e2d0b8;--link:#9b6a3e;--text:#3b2c1b;--muted:#7d6a55}
+.webloog-wrap *{box-sizing:border-box;font-size:10pt!important;margin:0;padding:0}
+.webloog-wrap{border:1px solid var(--border);display:block;background-color:var(--body);border-radius:10px;overflow:hidden;width:100%;max-width:576px;margin:20px auto;font-size:10pt!important;color:var(--text);text-align:right}
+.webloog-heading{display:flex;flex-direction:row;justify-content:center;align-items:center;font-weight:700;border-bottom:1px solid var(--border);gap:10px;padding:20px;width:100%}
+.webloog-heading button{margin-right:auto;cursor:pointer}
+.webloog-loading{animation:pulse 2s infinite;padding:20px;text-align:center}
+@keyframes pulse{0%{opacity:1}50%{opacity:.3}100%{opacity:1}}
+.webloog-comment{padding:20px 10px 20px 20px;border-bottom:1px solid var(--border);display:flex;flex-direction:row;align-items:start;gap:10px;position:relative;opacity:0;animation:fadeInSmooth .6s ease-out forwards}
+@keyframes fadeInSmooth{to{opacity:1}}
+.webloog-comment:last-of-type{border:none}
+.webloog-avatar{display:flex;flex-direction:row;align-items:center;justify-content:center;line-height:0!important;width:40px;height:40px;user-select:none;border-radius:50%;overflow:hidden;font-weight:bold;background-color:var(--border);flex-shrink:0;color:white;text-shadow:1px 1px 0 #000;z-index:1;font-size:12pt!important}
+.webloog-line{height:100%;width:0;border-right:1px solid var(--border);opacity:.5;position:absolute;top:0;right:29px;z-index:0}
+.webloog-head{display:flex;flex-direction:column}
+.webloog-date{margin-bottom:10px;font-size:9pt!important;color:var(--muted)}
+.webloog-info{margin-bottom:2px;color:var(--muted)}
+.webloog-info b{color:var(--text)!important}
+.webloog-content .reply{position:relative;padding:20px;border-radius:10px;max-width:max-content;margin-top:20px;background-color:color-mix(in srgb,var(--border) 40%,transparent)}
+.webloog-content .reply::before{content:"";position:absolute;right:-30px;top:50%;width:30px;height:0;border-top:1px solid var(--border);opacity:.5}
+.webloog-content .reply .rt{font-weight:700;padding-left:5px}
+.webloog-author a,.webloog-post{color:var(--link)!important}
+.webloog-notFound{padding:20px;text-align:center}
+</style>`;
 
-  const requestedCount = Math.min(
-    30,
-    Math.max(1, Number(script.getAttribute("data-comments")) || 5)
-  );
-  const blogId = script.getAttribute("data-blog") || "";
-  const theme = script.getAttribute("data-theme") || "light";
-  const title = script.getAttribute("data-title") || "صدای مخاطبان هنرستان";
-  const schoolName = script.getAttribute("data-school") || "هنرستان فنی نوشیروانی ۴۱۳ بابل";
+  const n = `
+<div class="webloog-wrap" dir="rtl" lang="fa" data-theme="${r}">
+  <div class="webloog-heading">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M13.0867 21.3877L13.6288 20.4718C14.0492 19.7614 14.2595 19.4062 14.5972 19.2098C14.9349 19.0134 15.36 19.0061 16.2104 18.9915C17.4658 18.9698 18.2531 18.8929 18.9134 18.6194C20.1386 18.1119 21.1119 17.1386 21.6194 15.9134C22 14.9946 22 13.8297 22 11.5V10.5C22 10.1303 22 9.78153 21.9989 9.45187C21.9976 9.02454 21.4751 8.78307 21.0971 8.9825C20.4709 9.31294 19.7573 9.5 19 9.5C16.5147 9.5 14.5 7.48528 14.5 5C14.5 4.24271 14.6871 3.52911 15.0175 2.90288C15.2169 2.52494 14.9755 2.00244 14.5481 2.00106C14.2185 2 13.8697 2 13.5 2H10.5C7.22657 2 5.58985 2 4.38751 2.7368C3.71473 3.14908 3.14908 3.71473 2.7368 4.38751C2 5.58985 2 7.22657 2 10.5V11.5C2 13.8297 2 14.9946 2.3806 15.9134C2.88807 17.1386 3.86144 18.1119 5.08658 18.6194C5.74689 18.8929 6.53422 18.9698 7.78958 18.9915C8.63992 19.0061 9.06509 19.0134 9.40279 19.2098C9.74049 19.4063 9.95073 19.7614 10.3712 20.4718L10.9133 21.3877C11.3965 22.204 12.6035 22.204 13.0867 21.3877Z" fill="currentColor"/>
+      <circle cx="19" cy="5" r="3" fill="var(--link)"/>
+    </svg>
+    <div>آخرین نظرات کاربران</div>
+  </div>
+  <div class="webloog-comments">
+    <div class="webloog-loading">درحال بارگذاری نظرات..</div>
+  </div>
+</div>`;
 
-  const style = `
-    .nosh-comments, .nosh-comments * { box-sizing:border-box; }
-    .nosh-comments {
-      --nc-bg:#fff; --nc-card:#fff; --nc-border:#e1e8f0;
-      --nc-text:#263445; --nc-muted:#718096; --nc-primary:#075da5;
-      --nc-soft:#edf5fc; --nc-shadow:0 8px 26px rgba(7,45,82,.07);
-      direction:rtl; width:100%; max-width:100%; margin:18px auto;
-      overflow:hidden; color:var(--nc-text); background:var(--nc-bg);
-      border:1px solid var(--nc-border); border-radius:15px;
-      box-shadow:var(--nc-shadow); text-align:right;
-      font-family:Tahoma, Arial, sans-serif; line-height:1.9;
-    }
-    .nosh-comments[data-theme="dark"] {
-      --nc-bg:#17212d; --nc-card:#1d2a38; --nc-border:#344456;
-      --nc-text:#edf3f9; --nc-muted:#aab8c7; --nc-primary:#72b8f2;
-      --nc-soft:#263b50; --nc-shadow:0 8px 26px rgba(0,0,0,.18);
-    }
-    .nosh-comments__head {
-      display:flex; align-items:center; gap:12px; padding:16px 18px;
-      background:linear-gradient(110deg,var(--nc-soft),var(--nc-bg));
-      border-bottom:1px solid var(--nc-border);
-    }
-    .nosh-comments__icon {
-      width:43px; height:43px; flex:0 0 43px; display:grid;
-      place-items:center; color:#fff; background:#075da5;
-      border-radius:13px; box-shadow:0 4px 12px rgba(7,93,165,.2);
-    }
-    .nosh-comments__icon svg { width:23px; height:23px; }
-    .nosh-comments__heading { min-width:0; }
-    .nosh-comments__title { margin:0; color:var(--nc-text); font-size:15px; font-weight:800; }
-    .nosh-comments__school { color:var(--nc-muted); font-size:11px; margin-top:1px; }
-    .nosh-comments__count {
-      margin-right:auto; white-space:nowrap; padding:3px 9px;
-      border-radius:20px; color:var(--nc-primary); background:var(--nc-bg);
-      border:1px solid var(--nc-border); font-size:11px;
-    }
-    .nosh-comments__loading,.nosh-comments__empty,.nosh-comments__error {
-      padding:25px 15px; text-align:center; color:var(--nc-muted); font-size:13px;
-    }
-    .nosh-comments__loading:after {
-      content:""; display:inline-block; width:12px; height:12px;
-      margin-right:8px; vertical-align:-2px; border:2px solid var(--nc-border);
-      border-top-color:var(--nc-primary); border-radius:50%;
-      animation:noshSpin .8s linear infinite;
-    }
-    @keyframes noshSpin { to { transform:rotate(360deg); } }
-    .nosh-comment {
-      display:flex; align-items:flex-start; gap:11px; padding:15px 16px;
-      border-bottom:1px solid var(--nc-border);
-      animation:noshFade .35s ease both;
-    }
-    .nosh-comment:last-child { border-bottom:0; }
-    @keyframes noshFade { from {opacity:0;transform:translateY(5px)} to {opacity:1;transform:none} }
-    .nosh-comment__avatar {
-      flex:0 0 39px; width:39px; height:39px; display:grid; place-items:center;
-      border-radius:12px; color:#fff; font-size:16px; font-weight:800;
-      background:linear-gradient(135deg,#075da5,#42a5df);
-      box-shadow:0 3px 9px rgba(7,93,165,.16);
-    }
-    .nosh-comment__main { min-width:0; flex:1; }
-    .nosh-comment__meta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 7px; font-size:12px; }
-    .nosh-comment__author { color:var(--nc-text); font-weight:800; }
-    .nosh-comment__in { color:var(--nc-muted); }
-    .nosh-comment__post { color:var(--nc-primary)!important; text-decoration:none!important; font-weight:700; }
-    .nosh-comment__post:hover { text-decoration:underline!important; }
-    .nosh-comment__date { display:block; margin:3px 0 7px; color:var(--nc-muted); font-size:10px; }
-    .nosh-comment__body { color:var(--nc-text); font-size:12px; line-height:2; overflow-wrap:anywhere; }
-    .nosh-comment__body img { max-width:100%; height:auto; }
-    .nosh-comment__body .reply {
-      position:relative; max-width:100%; margin-top:10px; padding:9px 12px;
-      border-right:3px solid var(--nc-primary); border-radius:8px;
-      background:var(--nc-soft);
-    }
-    .nosh-comments__foot {
-      padding:10px 15px; text-align:center; border-top:1px solid var(--nc-border);
-      color:var(--nc-muted); font-size:10px;
-    }
-    @media(max-width:480px) {
-      .nosh-comments { border-radius:12px; }
-      .nosh-comments__head { padding:13px; }
-      .nosh-comment { padding:13px 11px; gap:9px; }
-      .nosh-comment__avatar { width:35px; height:35px; flex-basis:35px; }
-      .nosh-comments__title { font-size:14px; }
-    }
-  `;
+  e.insertAdjacentHTML("beforebegin", a + n);
+  const d = document.querySelector(".webloog-comments");
+  let i = false;
 
-  const root = document.createElement("section");
-  root.className = "nosh-comments";
-  root.setAttribute("dir", "rtl");
-  root.setAttribute("lang", "fa");
-  root.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
-
-  const styleElement = document.createElement("style");
-  styleElement.textContent = style;
-  const icon = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.8A2.8 2.8 0 0 1 6.8 3h10.4A2.8 2.8 0 0 1 20 5.8v7.4a2.8 2.8 0 0 1-2.8 2.8h-4.1l-3.8 3.1c-.6.5-1.5.1-1.5-.7V16h-1A2.8 2.8 0 0 1 4 13.2V5.8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 8h8M8 11.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
-
-  root.innerHTML =
-    '<div class="nosh-comments__head">' +
-      '<div class="nosh-comments__icon">' + icon + '</div>' +
-      '<div class="nosh-comments__heading"><h3 class="nosh-comments__title"></h3>' +
-      '<div class="nosh-comments__school"></div></div>' +
-      '<span class="nosh-comments__count"></span>' +
-    '</div><div class="nosh-comments__list"><div class="nosh-comments__loading">در حال دریافت دیدگاه‌ها...</div></div>' +
-    '<div class="nosh-comments__foot">دیدگاه‌های ثبت‌شده در مطالب هنرستان</div>';
-
-  root.querySelector(".nosh-comments__title").textContent = title;
-  root.querySelector(".nosh-comments__school").textContent = schoolName;
-  root.querySelector(".nosh-comments__count").textContent = "آخرین " + requestedCount + " دیدگاه";
-
-  script.parentNode.insertBefore(styleElement, script);
-  script.parentNode.insertBefore(root, script);
-
-  const list = root.querySelector(".nosh-comments__list");
-
-  function firstLetter(authorElement) {
-    const text = authorElement ? authorElement.textContent.trim() : "";
-    return text ? text.charAt(0) : "؟";
-  }
-
-  function makeComment(postId, pageDocument) {
-    const boxes = pageDocument.querySelectorAll(".box");
-    const commentBox = boxes.length ? boxes[boxes.length - 1] : null;
-    if (!commentBox) return null;
-
-    const author = commentBox.querySelector(".author");
-    const date = commentBox.querySelector(".date");
-    const body = commentBox.querySelector(".body");
-    const postHeading = pageDocument.querySelector("#header");
-    const postTitle = postHeading ? postHeading.textContent.trim() : "مشاهده مطلب";
-
-    const item = document.createElement("article");
-    item.className = "nosh-comment";
-
-    const avatar = document.createElement("div");
-    avatar.className = "nosh-comment__avatar";
-    avatar.textContent = firstLetter(author);
-
-    const main = document.createElement("div");
-    main.className = "nosh-comment__main";
-
-    const meta = document.createElement("div");
-    meta.className = "nosh-comment__meta";
-
-    const authorName = document.createElement("span");
-    authorName.className = "nosh-comment__author";
-    if (author) authorName.innerHTML = author.innerHTML;
-    else authorName.textContent = "کاربر";
-
-    const inText = document.createElement("span");
-    inText.className = "nosh-comment__in";
-    inText.textContent = "در مطلب";
-
-    const postLink = document.createElement("a");
-    postLink.className = "nosh-comment__post";
-    postLink.href = "/post/" + encodeURIComponent(postId);
-    postLink.textContent = postTitle;
-
-    const dateText = document.createElement("time");
-    dateText.className = "nosh-comment__date";
-    dateText.textContent = date ? date.textContent.trim() : "";
-
-    const content = document.createElement("div");
-    content.className = "nosh-comment__body";
-    if (body) content.innerHTML = body.innerHTML;
-
-    meta.append(authorName, inText, postLink);
-    main.append(meta, dateText, content);
-    item.append(avatar, main);
-    return item;
-  }
-
-  async function getLatestComment(postId) {
+  async function getComment(e, r = 1) {
     try {
-      const url = "/comments/?blogid=" + encodeURIComponent(blogId) +
-        "&postid=" + encodeURIComponent(postId);
-      const response = await fetch(url, { credentials: "same-origin" });
-      if (!response.ok) return null;
+      const a = await fetch(`/comments/?blogid=${o}&postid=${e}&p=${r}`);
+      const n = await a.text();
+      const l = new DOMParser().parseFromString(n, "text/html");
+      const f = l.querySelector('#navbar a[title="صفحه آخر"]');
 
-      const html = await response.text();
-      const doc = new DOMParser().parseFromString(html, "text/html");
-      const lastPageLink = doc.querySelector('#navbar a[title="صفحه آخر"]');
+      if (f) {
+        await getComment(e, Number(f.getAttribute("href").split("&p=")[1]));
+      } else {
+        const o = l.querySelectorAll(".box");
+        const r = o.length ? o[o.length - 1] : null;
 
-      if (lastPageLink) {
-        const href = lastPageLink.getAttribute("href") || "";
-        const match = href.match(/[?&]p=(\d+)/);
-        if (match) {
-          const lastUrl = "/comments/?blogid=" + encodeURIComponent(blogId) +
-            "&postid=" + encodeURIComponent(postId) + "&p=" + match[1];
-          const lastResponse = await fetch(lastUrl, { credentials: "same-origin" });
-          if (!lastResponse.ok) return null;
-          const lastHtml = await lastResponse.text();
-          const lastDoc = new DOMParser().parseFromString(lastHtml, "text/html");
-          return makeComment(postId, lastDoc);
+        if (r) {
+          i = true;
+          const o = r.querySelector(".author");
+          const a = `<div class="webloog-comment">
+            <div class="webloog-line"></div>
+            <div class="webloog-avatar" style="background:${randomComplexPattern()}">${o?.textContent ? o.textContent.trim()[0] : ""}</div>
+            <div class="webloog-head">
+              <div class="webloog-info"><b class="webloog-author">${o?.innerHTML || ""}</b> در مطلب <a class="webloog-post" href="/post/${e}">${l.querySelector("#header")?.textContent || ""}</a></div>
+              <span class="webloog-date">${r.querySelector(".date")?.textContent || ""}</span>
+              <div class="webloog-content">${r.querySelector(".body")?.innerHTML || ""}</div>
+            </div>
+          </div>`;
+          d.insertAdjacentHTML("beforeend", a);
+          d.querySelector(".webloog-loading")?.remove();
+          t -= 1;
         }
       }
-      return makeComment(postId, doc);
-    } catch (error) {
-      return null;
-    }
+    } catch (e) {}
   }
 
-  async function init() {
-    if (typeof BlogComments === "undefined" || !Array.isArray(BlogComments)) {
-      list.innerHTML = '<div class="nosh-comments__error">فهرست مطالب بلاگفا (BlogComments) در این صفحه در دسترس نیست.</div>';
-      return;
-    }
-
-    let added = 0;
-    for (let index = 0; index < BlogComments.length && added < requestedCount; index += 2) {
-      const postId = BlogComments[index];
-      if (postId == null) continue;
-      const comment = await getLatestComment(postId);
-      if (comment) {
-        list.appendChild(comment);
-        added++;
-      }
-    }
-
-    if (!added) {
-      list.innerHTML = '<div class="nosh-comments__empty">هنوز دیدگاهی برای نمایش وجود ندارد.</div>';
-    }
-    root.querySelector(".nosh-comments__count").textContent =
-      added ? "نمایش " + added + " دیدگاه" : "بدون دیدگاه";
+  function randomColor() {
+    const e = ["#ffb3b3","#ffe4a8","#aee9ff","#9ff3d3","#b8a6ff","#ff9ca1","#ffc9ff","#a7caff","#8ff1f1","#ffb0f2","#e6eef5","#9da5ae","#7ed6d6","#ffd29d","#a89be6"];
+    return e[Math.floor(Math.random() * e.length)];
   }
 
-  init();
-})();
+  function randomGradientLayer() {
+    const e = Math.random();
+    if (e < .4) {
+      return `conic-gradient(from ${Math.floor(360 * Math.random())}deg, ${randomColor()} 0%, ${randomColor()} 50%, ${randomColor()} 100%)`;
+    }
+    if (e < .7) {
+      const e = randomColor(), t = randomColor() + "66";
+      return `radial-gradient(circle at ${Math.floor(100 * Math.random())}% ${Math.floor(100 * Math.random())}%, ${e}, ${t})`;
+    }
+    const e2 = Math.floor(360 * Math.random()), t2 = randomColor() + "33";
+    return `repeating-linear-gradient(${e2}deg, ${t2} 0px, ${t2} 2px, transparent 2px, transparent 6px)`;
+  }
+
+  function randomComplexPattern(e = 6) {
+    let t = [];
+    for (let o = 0; o < e; o++) t.push(randomGradientLayer());
+    return t.join(", ");
+  }
+
+  randomComplexPattern();
+
+  (async () => {
+    for (let e = 0; e < BlogComments.length && t > 0; e += 2) {
+      await getComment(BlogComments[e]);
+    }
+    i || (d.innerHTML = '<div class="webloog-notFound">هیچ نظری یافت نشد</div>');
+  })();
+} catch (e) {}
